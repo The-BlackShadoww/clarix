@@ -119,3 +119,35 @@ export const exportJson = (board: BoardState) => {
   download(url, `${slug(board.title)}.json`);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+/** Quotes a CSV cell and neutralises leading =, +, -, @ so spreadsheets don't run it as a formula. */
+const csvCell = (v: string | number) => {
+  let s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/**
+ * Flattens the board into a spreadsheet-friendly table: one row per relationship,
+ * plus one row for each person with no relationships so nobody is left out.
+ */
+export const boardToCsv = (board: BoardState) => {
+  const byId = new Map(board.persons.map((p) => [p.id, p]));
+  const edges = buildEdges(board.persons);
+  const linked = new Set(edges.flatMap((e) => [e.source, e.target]));
+  const header = ["From", "From role", "Relationship", "Type", "To", "To role"];
+  const rows: (string | number)[][] = edges.map((e) => {
+    const a = byId.get(e.source)!;
+    const b = byId.get(e.target)!;
+    return [a.name, a.role ?? "", e.label, RELATION_TYPES[e.type].label, b.name, b.role ?? ""];
+  });
+  for (const p of board.persons) if (!linked.has(p.id)) rows.push([p.name, p.role ?? "", "", "", "", ""]);
+  return [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
+};
+
+export const exportCsv = (board: BoardState) => {
+  // BOM so Excel opens non-ASCII names as UTF-8.
+  const url = URL.createObjectURL(new Blob(["﻿", boardToCsv(board)], { type: "text/csv;charset=utf-8" }));
+  download(url, `${slug(board.title)}.csv`);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};

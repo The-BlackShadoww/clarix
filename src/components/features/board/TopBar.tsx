@@ -13,6 +13,7 @@ import {
   LayoutTemplate,
   Loader2,
   Search,
+  Sheet,
   Upload,
 } from "lucide-react";
 import { IconButton, Kbd, Menu, MenuDivider, MenuItem, MenuLabel, MOD, Panel } from "./primitives";
@@ -24,7 +25,7 @@ type Props = {
   isSaved: boolean;
   stats: { people: number; links: number };
   onSearch: () => void;
-  onExport: (kind: "png" | "svg" | "json") => void;
+  onExport: (kind: "png" | "svg" | "json" | "csv") => void;
   onImport: () => void;
   onNewBoard: () => void;
   onTemplates: () => void;
@@ -162,6 +163,7 @@ export const TopBar: React.FC<Props> = ({
                 <MenuItem icon={<FileImage />} hint="2×" onClick={() => (close(), onExport("png"))}>PNG image</MenuItem>
                 <MenuItem icon={<FileImage />} hint="vector" onClick={() => (close(), onExport("svg"))}>SVG image</MenuItem>
                 <MenuItem icon={<Braces />} hint="data" onClick={() => (close(), onExport("json"))}>JSON file</MenuItem>
+                <MenuItem icon={<Sheet />} hint="table" onClick={() => (close(), onExport("csv"))}>CSV spreadsheet</MenuItem>
               </>
             )}
           </Menu>

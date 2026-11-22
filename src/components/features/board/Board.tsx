@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CircleDot, FileImage, GitFork, LayoutTemplate, Maximize, Orbit, UserPlus } from "lucide-react";
+import { CircleDot, FileImage, GitFork, LayoutTemplate, Maximize, Orbit, Sheet, UserPlus } from "lucide-react";
 
 import type { Person, Point, RelationType, Selection, Tool } from "@/types";
 import { GRID_SIZE, ZOOM_MAX, ZOOM_MIN } from "@/constants";
@@ -10,7 +10,7 @@ import { useBoard, parseBoard } from "@/hooks/useBoard";
 import { useCamera } from "@/hooks/useCamera";
 import { buildEdges, computeLayout, edgeKey, findPath, getBounds, type Edge, type LayoutKind } from "@/lib/graph";
 import { boardFromTemplate, EMPTY_BOARD, type Template } from "@/lib/templates";
-import { exportJson, exportPng, exportSvg } from "@/lib/exporters";
+import { exportCsv, exportJson, exportPng, exportSvg } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 
 import { PersonCard, type CardState } from "./PersonCard";
@@ -297,11 +297,12 @@ export default function Board() {
   };
 
   const handleExport = useCallback(
-    async (kind: "png" | "svg" | "json") => {
+    async (kind: "png" | "svg" | "json" | "csv") => {
       if (kind !== "json" && board.persons.length === 0) return notify("Nothing to export yet");
       try {
         if (kind === "png") await exportPng(board);
         else if (kind === "svg") exportSvg(board);
+        else if (kind === "csv") exportCsv(board);
         else exportJson(board);
         notify(`Exported ${kind.toUpperCase()}`);
       } catch {
@@ -634,6 +635,7 @@ export default function Board() {
       { id: "circle", label: "Auto-layout: Circle", group: "Actions", icon: <CircleDot />, keywords: "arrange ring", run: () => runLayout("circle") },
       { id: "fit", label: "Fit board to screen", group: "Actions", icon: <Maximize />, hint: "Shift 1", run: () => fitAll() },
       { id: "png", label: "Export as PNG", group: "Actions", icon: <FileImage />, keywords: "download image", run: () => handleExport("png") },
+      { id: "csv", label: "Export as CSV", group: "Actions", icon: <Sheet />, keywords: "download spreadsheet excel table", run: () => handleExport("csv") },
       { id: "tpl", label: "Browse templates", group: "Actions", icon: <LayoutTemplate />, run: () => setTemplatesOpen(true) },
     ],
     [board.persons, degree, selectPerson, focusPerson, addPersonAtCenter, runLayout, fitAll, handleExport],
