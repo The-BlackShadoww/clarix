@@ -2,6 +2,12 @@
 
 All notable changes to Clarix, newest first.
 
+## 2026-11-22 — CSV export
+
+### Added
+
+- **CSV export.** Export → CSV spreadsheet (also "Export as CSV" in the Ctrl/⌘ K palette) downloads one row per relationship: from, roles, label, type and to. People with no relationships get their own row. Cells that start with `=`, `+`, `-` or `@` are escaped so spreadsheets don't run them as formulas.
+
 ## 2026-11-18 — Board fixes and UI polish
 
 ### Fixed
