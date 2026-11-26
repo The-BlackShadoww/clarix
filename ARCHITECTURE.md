@@ -39,7 +39,7 @@
     useCamera.ts          # Pan/zoom camera, animated fit/centre, screen↔world conversion
   /lib
     graph.ts              # Edges, connector geometry/routing, bounds, shortest path, layouts
-    exporters.ts          # SVG / PNG / JSON export
+    exporters.ts          # SVG / PNG / JSON / CSV export
     templates.ts          # Starter boards (family tree, startup team, friend circle)
     utils.ts              # `cn` class-name helper
   /types/index.ts         # Person, Relation, BoardState, Tool, Selection, Camera
@@ -78,6 +78,7 @@ type Relation = { id: number /* target */; relation: string; type?: "family" | "
 - **Touch:** two active touch pointers switch into pinch-to-zoom (zoom and pan around the midpoint). While a pinch is active, single-pointer gestures pause, and panning resumes from wherever the pinch left the camera.
 - **Auto-layout:** `computeLayout` (hierarchy / force-directed / circle) returns target positions, which are tweened with `requestAnimationFrame`. Undo/redo, delete, dragging or loading a board cancel the animation, so stale frames can't overwrite newer state.
 - **Connectors:** `edgeGeometry` draws curved paths clipped to card edges; `routeBend` bends a connector away from cards that sit in its way.
+- **Entrance animations:** pure CSS in `globals.css`. `.person-card .card-body` springs in (`card-pop`) and `.edge-label` fades in (`label-in`). They animate the standalone `scale` property with `backwards` fill so they don't clash with the `transform` used for hover/drag states, and they are disabled under `prefers-reduced-motion`.
 - **Path finder:** `findPath` runs a BFS over undirected edges and returns the shortest chain, which is highlighted along with the degrees of separation.
 
 ## 6. Export
@@ -85,6 +86,8 @@ type Relation = { id: number /* target */; relation: string; type?: "family" | "
 - `boardToSvg` builds a standalone SVG of the board (long names are truncated with an ellipsis).
 - `exportPng` rasterises that SVG on a canvas. Very large boards are scaled down to stay under browser canvas size limits.
 - `exportJson` writes the raw `BoardState`; importing it goes through `parseBoard`.
+- `boardToCsv` / `exportCsv` flatten the board into a table, one row per relationship: From, From role, Relationship, Type, To, To role. People with no relationships get a row of their own. Cells starting with `=`, `+`, `-` or `@` are prefixed with `'` to block spreadsheet formula injection. The file starts with a UTF-8 BOM so Excel reads non-ASCII names correctly.
+- All exports are available from the top bar's Export menu, and PNG and CSV also from the command palette.
 
 ## 7. Key Design Decisions
 
