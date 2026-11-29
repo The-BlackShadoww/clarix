@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CornerDownLeft, Route, Search, UserPlus, X } from "lucide-react";
+import { ArrowRight, CornerDownLeft, Minus, Plus, Radar, Route, Search, UserPlus, X } from "lucide-react";
 import type { Person, Point, RelationType } from "@/types";
 import { RELATION_TYPES } from "@/constants";
 import type { Edge } from "@/lib/graph";
@@ -270,6 +270,64 @@ export const PathBanner: React.FC<{
 };
 
 /* ------------------------------------------------------------------ */
+/* Isolation banner                                                    */
+/* ------------------------------------------------------------------ */
+
+export const IsolateBanner: React.FC<{
+  person: Person;
+  depth: number;
+  /** Furthest step anyone is reachable at (the + button stops there). */
+  maxDepth: number;
+  shown: number;
+  total: number;
+  onDepth: (depth: number) => void;
+  onClose: () => void;
+}> = ({ person, depth, maxDepth, shown, total, onDepth, onClose }) => {
+  const step = "flex size-7 items-center justify-center rounded-md text-[#3a3d4a] hover:bg-[#f0f2f7] disabled:pointer-events-none disabled:opacity-35";
+  return (
+    <div className="pointer-events-none absolute inset-x-3 top-[72px] z-40 flex justify-center sm:top-[80px]">
+      <Panel
+        role="status"
+        className="animate-in fade-in slide-in-from-top-2 pointer-events-auto flex max-w-full items-center gap-3 py-2 pl-3 pr-2 duration-200"
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eef1ff] text-[#4262ff]">
+          <Radar className="size-4" />
+        </span>
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a8fa3]">
+            Showing {shown} of {total} people
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-[#1c1c1e]">
+            <PersonDot person={person} size={20} />
+            <span className="truncate">{person.name}’s network</span>
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-[#f5f6f9] p-0.5" title="Relationship steps from this person (keys 1–5)">
+          <button type="button" aria-label="Fewer steps" className={step} disabled={depth <= 1} onClick={() => onDepth(depth - 1)}>
+            <Minus className="size-3.5" />
+          </button>
+          <span className="min-w-[62px] text-center text-[12.5px] font-semibold tabular-nums text-[#3a3d4a]" aria-live="polite">
+            {depth} step{depth === 1 ? "" : "s"}
+          </span>
+          <button type="button" aria-label="More steps" className={step} disabled={depth >= maxDepth} onClick={() => onDepth(depth + 1)}>
+            <Plus className="size-3.5" />
+          </button>
+        </div>
+        <button
+          type="button"
+          aria-label="Show everyone"
+          title="Show everyone (Esc)"
+          onClick={onClose}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md text-[#6b7083] hover:bg-[#f3f4f8]"
+        >
+          <X className="size-4" />
+        </button>
+      </Panel>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* Templates                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -352,6 +410,8 @@ const SHORTCUTS: [string, string[]][] = [
   ["Fit to screen", ["Shift", "1"]],
   ["Zoom in / out", ["+", "−"]],
   ["Toggle minimap", ["M"]],
+  ["Isolate person’s network", ["I"]],
+  ["Isolation steps", ["1–5"]],
   ["Edit person", ["Double-click"]],
 ];
 

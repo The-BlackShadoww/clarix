@@ -77,8 +77,13 @@ export const useCamera = (containerRef: React.RefObject<HTMLDivElement | null>) 
 
   /** Frame the given world-space bounds, leaving room for the floating UI. */
   const fitBounds = useCallback(
-    (b: Bounds | null, opts: { animate?: boolean; maxScale?: number; padding?: number } = {}) => {
-      const { w, h } = viewport();
+    (
+      b: Bounds | null,
+      /** `insetRight`: screen px covered on the right (e.g. an open inspector) to frame around. */
+      opts: { animate?: boolean; maxScale?: number; padding?: number; insetRight?: number } = {},
+    ) => {
+      const { w: fullW, h } = viewport();
+      const w = fullW - (opts.insetRight ?? 0);
       if (!b) {
         const next = { x: w / 2, y: h / 2, scale: 1 };
         if (opts.animate === false) setCamera(next);

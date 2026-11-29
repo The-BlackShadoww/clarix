@@ -387,3 +387,28 @@ export const computeLayout = (
   if (kind === "circle") return layoutCircle(persons, positions);
   return layoutForce(persons, edges, positions);
 };
+
+/**
+ * Breadth-first distance (in relationship steps, ignoring direction) from `center`
+ * to every person it can reach. `center` itself is at distance 0.
+ */
+export const neighbourhood = (edges: Edge[], center: number): Map<number, number> => {
+  const adj = new Map<number, number[]>();
+  for (const e of edges) {
+    if (!adj.has(e.source)) adj.set(e.source, []);
+    if (!adj.has(e.target)) adj.set(e.target, []);
+    adj.get(e.source)!.push(e.target);
+    adj.get(e.target)!.push(e.source);
+  }
+  const dist = new Map([[center, 0]]);
+  const queue = [center];
+  for (let i = 0; i < queue.length; i++) {
+    const cur = queue[i];
+    for (const next of adj.get(cur) ?? []) {
+      if (dist.has(next)) continue;
+      dist.set(next, dist.get(cur)! + 1);
+      queue.push(next);
+    }
+  }
+  return dist;
+};

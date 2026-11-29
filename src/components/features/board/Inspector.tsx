@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, ArrowRight, LocateFixed, Route, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, LocateFixed, Radar, Route, Trash2, X } from "lucide-react";
 import type { Person, Relation, RelationType } from "@/types";
 import { MIRO_PASTELS, RELATION_TYPES, RELATION_TYPE_ORDER } from "@/constants";
 import type { Edge } from "@/lib/graph";
@@ -135,6 +135,9 @@ type PersonInspectorProps = {
   onUpdate: (patch: Partial<Omit<Person, "id" | "relations">>) => void;
   onDelete: () => void;
   onFocus: () => void;
+  /** Whether the board is currently isolated around this person. */
+  isolated?: boolean;
+  onIsolate: () => void;
   onSelectEdge: (e: Edge) => void;
   onRemoveEdge: (e: Edge) => void;
   onFindPath: (targetId: number) => void;
@@ -150,6 +153,8 @@ export const PersonInspector: React.FC<PersonInspectorProps> = ({
   onUpdate,
   onDelete,
   onFocus,
+  isolated,
+  onIsolate,
   onSelectEdge,
   onRemoveEdge,
   onFindPath,
@@ -283,6 +288,20 @@ export const PersonInspector: React.FC<PersonInspectorProps> = ({
       <div className="sticky bottom-0 flex gap-2 border-t border-[#eef0f4] bg-white px-4 py-3">
         <button type="button" onClick={onFocus} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#e3e5eb] text-[13px] font-semibold text-[#1c1c1e] hover:bg-[#f5f6f9]">
           <LocateFixed className="size-4" /> Focus
+        </button>
+        <button
+          type="button"
+          onClick={onIsolate}
+          aria-pressed={!!isolated}
+          title={isolated ? "Show everyone again (I)" : "Show only this person's network (I)"}
+          className={cn(
+            "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border text-[13px] font-semibold",
+            isolated
+              ? "border-[#c9d3ff] bg-[#eef1ff] text-[#4262ff] hover:bg-[#e3e8ff]"
+              : "border-[#e3e5eb] text-[#1c1c1e] hover:bg-[#f5f6f9]",
+          )}
+        >
+          <Radar className="size-4" /> {isolated ? "Show all" : "Isolate"}
         </button>
         <button type="button" onClick={onDelete} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#fff0f0] text-[13px] font-semibold text-[#d93636] hover:bg-[#ffe1e1]">
           <Trash2 className="size-4" /> Delete

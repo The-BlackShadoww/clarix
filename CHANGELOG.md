@@ -2,6 +2,13 @@
 
 All notable changes to Clarix, newest first.
 
+## 2026-11-29 — Isolate a person's network
+
+### Added
+
+- **Isolate.** Select a person and press `I`, or click **Isolate** in the inspector, to hide everyone except that person and the people within a set number of relationship steps of them. Change the depth with the banner's −/+ buttons or keys `1`–`5`; the + button stops at the furthest step anyone can be reached. The board frames the group beside the inspector. Esc (after clearing the selection), the banner's ✕ or **Show all** brings everyone back.
+- `fitBounds` accepts an `insetRight` option to frame content beside a right-hand panel.
+
 ## 2026-11-22 — CSV export
 
 ### Added

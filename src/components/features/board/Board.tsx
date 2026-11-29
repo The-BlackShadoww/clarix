@@ -8,7 +8,16 @@ import { GRID_SIZE, ZOOM_MAX, ZOOM_MIN } from "@/constants";
 import { clamp } from "@/utils";
 import { useBoard, parseBoard } from "@/hooks/useBoard";
 import { useCamera } from "@/hooks/useCamera";
-import { buildEdges, computeLayout, edgeKey, findPath, getBounds, type Edge, type LayoutKind } from "@/lib/graph";
+import {
+  buildEdges,
+  computeLayout,
+  edgeKey,
+  findPath,
+  getBounds,
+  neighbourhood,
+  type Edge,
+  type LayoutKind,
+} from "@/lib/graph";
 import { boardFromTemplate, EMPTY_BOARD, type Template } from "@/lib/templates";
 import { exportCsv, exportJson, exportPng, exportSvg } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
@@ -22,6 +31,7 @@ import { EdgeInspector, PersonInspector } from "./Inspector";
 import {
   CommandPalette,
   EmptyState,
+  IsolateBanner,
   PathBanner,
   PersonDot,
   RelationComposer,
@@ -61,6 +71,8 @@ export default function Board() {
   const [composer, setComposer] = useState<Composer | null>(null);
   const [pathQuery, setPathQuery] = useState<{ from: number; to: number } | null>(null);
   const [hiddenTypes, setHiddenTypes] = useState<Set<RelationType>>(new Set());
+  /** Isolation: show only people within `depth` relationship steps of `center`. */
+  const [isolate, setIsolate] = useState<{ center: number; depth: number } | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -77,8 +89,42 @@ export default function Board() {
   /* ----------------------------- derived ----------------------------- */
 
   const allEdges = useMemo(() => buildEdges(board.persons), [board.persons]);
-  const edges = useMemo(() => allEdges.filter((e) => !hiddenTypes.has(e.type)), [allEdges, hiddenTypes]);
+  const filteredEdges = useMemo(() => allEdges.filter((e) => !hiddenTypes.has(e.type)), [allEdges, hiddenTypes]);
   const personById = useMemo(() => new Map(board.persons.map((p) => [p.id, p])), [board.persons]);
+
+  // Isolation (inactive if its centre person was deleted, e.g. by undo).
+  const isolation = useMemo(() => {
+    if (!isolate || !personById.has(isolate.center)) return null;
+    const dist = neighbourhood(filteredEdges, isolate.center);
+    const ids = new Set<number>();
+    let reach = 0;
+    dist.forEach((d, id) => {
+      reach = Math.max(reach, d);
+      if (d <= isolate.depth) ids.add(id);
+    });
+    return { center: isolate.center, depth: isolate.depth, ids, reach };
+  }, [isolate, personById, filteredEdges]);
+
+  // Keep the selected person on screen even outside the isolated group (e.g. someone just added).
+  const visibleIds = useMemo(() => {
+    if (!isolation) return null;
+    if (selection?.kind !== "person" || isolation.ids.has(selection.id)) return isolation.ids;
+    return new Set([...isolation.ids, selection.id]);
+  }, [isolation, selection]);
+  const visiblePersons = useMemo(
+    () => (visibleIds ? board.persons.filter((p) => visibleIds.has(p.id)) : board.persons),
+    [board.persons, visibleIds],
+  );
+  const edges = useMemo(
+    () => (visibleIds ? filteredEdges.filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target)) : filteredEdges),
+    [filteredEdges, visibleIds],
+  );
+  const visiblePositions = useMemo(() => {
+    if (!visibleIds) return board.positions;
+    const pts: Record<number, Point> = {};
+    visibleIds.forEach((id) => board.positions[id] && (pts[id] = board.positions[id]));
+    return pts;
+  }, [board.positions, visibleIds]);
 
   const degree = useMemo(() => {
     const d = new Map<number, number>();
@@ -96,8 +142,8 @@ export default function Board() {
   }, [allEdges]);
 
   const path = useMemo(
-    () => (pathQuery ? findPath(edges, pathQuery.from, pathQuery.to) : null),
-    [edges, pathQuery],
+    () => (pathQuery ? findPath(filteredEdges, pathQuery.from, pathQuery.to) : null),
+    [filteredEdges, pathQuery],
   );
 
   const selectedPerson = selection?.kind === "person" ? personById.get(selection.id) : undefined;
@@ -157,8 +203,8 @@ export default function Board() {
   }, []);
 
   const fitAll = useCallback(
-    (animate = true) => cam.fitBounds(getBounds(board.positions), { animate }),
-    [cam, board.positions],
+    (animate = true) => cam.fitBounds(getBounds(visiblePositions), { animate }),
+    [cam, visiblePositions],
   );
 
   const focusPerson = useCallback(
@@ -169,6 +215,23 @@ export default function Board() {
       if (pos) cam.centerOn(pos, Math.max(cam.cameraRef.current.scale, 1.1), offset);
     },
     [board.positions, cam],
+  );
+
+  /** Shows only `center` and the people within `depth` steps of them, and frames that group. */
+  const isolatePerson = useCallback(
+    (center: number, depth = 1) => {
+      const dist = neighbourhood(filteredEdges, center);
+      const reach = Math.max(...dist.values());
+      const d = clamp(depth, 1, Math.max(reach, 1));
+      const pts: Record<number, Point> = {};
+      dist.forEach((n, id) => n <= d && board.positions[id] && (pts[id] = board.positions[id]));
+      setIsolate({ center, depth: d });
+      setPathQuery(null);
+      // Isolating usually happens from the inspector: frame the group beside it, not under it.
+      const insetRight = selection?.kind === "person" && cam.viewport().w > 720 ? 356 : 0;
+      cam.fitBounds(getBounds(pts), { maxScale: 1.1, padding: 160, insetRight });
+    },
+    [filteredEdges, board.positions, cam, selection],
   );
 
   const selectPerson = useCallback((id: number) => {
@@ -257,6 +320,7 @@ export default function Board() {
     if (selection?.kind === "person") {
       const name = personById.get(selection.id)?.name;
       store.removePerson(selection.id);
+      if (isolate?.center === selection.id) setIsolate(null);
       notify(`Deleted ${name ?? "person"}`);
     } else if (selection?.kind === "edge") {
       store.removeRelation(selection.source, selection.target);
@@ -264,7 +328,7 @@ export default function Board() {
     }
     setSelection(null);
     setPathQuery(null);
-  }, [selection, personById, store, notify, stopLayoutAnimation]);
+  }, [selection, personById, store, notify, stopLayoutAnimation, isolate]);
 
   const duplicateSelection = useCallback(() => {
     if (selection?.kind !== "person") return;
@@ -285,10 +349,22 @@ export default function Board() {
       setSelection(null);
       setPathQuery(null);
       setComposer(null);
+      setIsolate(null);
       cam.fitBounds(getBounds(next.positions));
     },
     [store, cam, stopLayoutAnimation],
   );
+
+  /** I key / inspector button: isolate the selected person, or leave isolation. */
+  const toggleIsolate = useCallback(() => {
+    if (selection?.kind === "person" && isolation?.center !== selection.id) {
+      isolatePerson(selection.id, isolation?.depth ?? 1);
+    } else if (isolation) {
+      setIsolate(null);
+    } else {
+      notify("Select a person to isolate their network");
+    }
+  }, [selection, isolation, isolatePerson, notify]);
 
   const pickTemplate = (t: Template | null) => {
     setTemplatesOpen(false);
@@ -593,7 +669,16 @@ export default function Board() {
         case "+": case "=": cam.zoomIn(); break;
         case "-": case "_": cam.zoomOut(); break;
         case "Delete": case "Backspace": deleteSelection(); break;
+        case "i": case "I": toggleIsolate(); break;
+        case "1": case "2": case "3": case "4": case "5":
+          if (isolation) isolatePerson(isolation.center, Number(e.key));
+          break;
         case "Escape":
+          // Layered: first clear the selection / path / tool, then leave isolation.
+          if (!selection && !composer && !pathQuery && tool === "select" && isolation) {
+            setIsolate(null);
+            break;
+          }
           setComposer(null);
           setPathQuery(null);
           setSelection(null);
@@ -611,7 +696,10 @@ export default function Board() {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [paletteOpen, templatesOpen, shortcutsOpen, undo, redo, duplicateSelection, fitAll, runLayout, cam, deleteSelection]);
+  }, [
+    paletteOpen, templatesOpen, shortcutsOpen, undo, redo, duplicateSelection, fitAll, runLayout, cam, deleteSelection,
+    toggleIsolate, isolatePerson, isolation, selection, composer, pathQuery, tool,
+  ]);
 
   /* ------------------------------ commands ------------------------------ */
 
@@ -681,7 +769,7 @@ export default function Board() {
             draft={draft && draftFrom ? { from: draftFrom, to: draft.to } : null}
             onEdgePointerDown={onEdgePointerDown}
           />
-          {board.persons.map((p) => {
+          {visiblePersons.map((p) => {
             const pos = board.positions[p.id];
             if (!pos) return null;
             return (
@@ -748,8 +836,8 @@ export default function Board() {
         }
       />
       <NavigationControls
-        persons={board.persons}
-        positions={board.positions}
+        persons={visiblePersons}
+        positions={visiblePositions}
         edges={edges}
         camera={camera}
         viewport={viewport}
@@ -770,6 +858,18 @@ export default function Board() {
         <PathBanner from={pathFrom} to={pathTo} path={path} persons={board.persons} onClose={() => setPathQuery(null)} />
       )}
 
+      {isolation && !pathQuery && personById.get(isolation.center) && (
+        <IsolateBanner
+          person={personById.get(isolation.center)!}
+          depth={isolation.depth}
+          maxDepth={Math.max(isolation.reach, 1)}
+          shown={isolation.ids.size}
+          total={board.persons.length}
+          onDepth={(d) => isolatePerson(isolation.center, d)}
+          onClose={() => setIsolate(null)}
+        />
+      )}
+
       {selectedPerson && (
         <PersonInspector
           key={selectedPerson.id}
@@ -784,11 +884,14 @@ export default function Board() {
           }}
           onDelete={deleteSelection}
           onFocus={() => focusPerson(selectedPerson.id)}
+          isolated={isolation?.center === selectedPerson.id}
+          onIsolate={toggleIsolate}
           onSelectEdge={(e) => setSelection({ kind: "edge", source: e.source, target: e.target })}
           onRemoveEdge={(e) => store.removeRelation(e.source, e.target)}
           onFindPath={(target) => {
-            const found = findPath(edges, selectedPerson.id, target);
+            const found = findPath(filteredEdges, selectedPerson.id, target);
             setPathQuery({ from: selectedPerson.id, to: target });
+            setIsolate(null);
             setSelection(null);
             if (found) {
               const pts: Record<number, Point> = {};

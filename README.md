@@ -8,6 +8,7 @@
 - **Drag-to-connect relationships** — hover a person card and drag a handle onto someone else. Choose a type (Family, Work, Friend, Other) and a label; connectors are colour-coded, curve around cards in their way, and can be filtered from the legend.
 - **One-click auto-layout** — Hierarchy (family trees / org charts, spouses kept side by side), Organic (force-directed) and Circle, with animated transitions.
 - **“How are they connected?” path finder** — pick two people to highlight the shortest chain of relationships and the degrees of separation between them.
+- **Isolate a person's network**: select someone and press `I` to show only the people within 1–5 relationship steps of them. Useful for exploring crowded boards.
 - **Command palette (Ctrl/⌘ K)** — jump to any person or run layouts, exports and templates from the keyboard.
 - **Workspace essentials** — inspector panel for editing people and relationships, autosave to localStorage, full undo/redo, templates (family tree, startup team, friend circle), and export to PNG, SVG, JSON or CSV (plus a JSON import that safely skips duplicate people and self-links).
 - **Landing page** — a hero with a product mockup, a bento feature grid, how-it-works, use cases and an FAQ, with scroll-reveal animations.
@@ -23,6 +24,7 @@
 | Fit to screen | Shift 1 |
 | Delete / Duplicate | Del / Ctrl D |
 | Toggle minimap | M |
+| Isolate person's network / steps | I / 1–5 |
 | All shortcuts | ? |
 
 On macOS, use ⌘ instead of Ctrl. The in-app shortcut hints show the right modifier for your platform.
