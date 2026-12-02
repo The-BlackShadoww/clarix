@@ -8,7 +8,7 @@
 - **Drag-to-connect relationships** — hover a person card and drag a handle onto someone else. Choose a type (Family, Work, Friend, Other) and a label; connectors are colour-coded, curve around cards in their way, and can be filtered from the legend.
 - **One-click auto-layout** — Hierarchy (family trees / org charts, spouses kept side by side), Organic (force-directed) and Circle, with animated transitions.
 - **“How are they connected?” path finder** — pick two people to highlight the shortest chain of relationships and the degrees of separation between them.
-- **Isolate a person's network**: select someone and press `I` to show only the people within 1–5 relationship steps of them. Useful for exploring crowded boards.
+- **Isolate a person's network** — select someone and press `I` (or click **Isolate** in the inspector) to show only the people within 1–5 relationship steps of them. Useful for exploring crowded boards.
 - **Command palette (Ctrl/⌘ K)** — jump to any person or run layouts, exports and templates from the keyboard.
 - **Workspace essentials** — inspector panel for editing people and relationships, autosave to localStorage, full undo/redo, templates (family tree, startup team, friend circle), and export to PNG, SVG, JSON or CSV (plus a JSON import that safely skips duplicate people and self-links).
 - **Landing page** — a hero with a product mockup, a bento feature grid, how-it-works, use cases and an FAQ, with scroll-reveal animations.
@@ -47,7 +47,7 @@ Follow these steps to run the application locally:
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/The-BlackShadoww/clarix.git
 cd clarix
 ```
 
@@ -81,7 +81,7 @@ Navigate to `/canvas` (or click "Get Started Free") to open the Relation Builder
 1. **Add people** — press `P` (or use the person tool) and click anywhere on the board; edit name, role, age, colour and photo in the inspector.
 2. **Connect them** — drag from a card’s blue handle onto another person, then pick a type and label.
 3. **Arrange** — open the auto-layout menu in the tool rail (or press `L`).
-4. **Explore** — select a person to spotlight their connections, or use “Find path to…” in the inspector.
+4. **Explore** — select a person to spotlight their connections, press `I` to isolate their network, or use “Find path to…” in the inspector.
 5. **Export** — use the Export button for PNG/SVG/JSON, or CSV for a spreadsheet of every relationship; import JSON from the board menu.
 
 ## Documentation
