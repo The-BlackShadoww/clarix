@@ -412,6 +412,7 @@ const SHORTCUTS: [string, string[]][] = [
   ["Toggle minimap", ["M"]],
   ["Isolate person’s network", ["I"]],
   ["Isolation steps", ["1–5"]],
+  ["Board insights", ["G"]],
   ["Edit person", ["Double-click"]],
 ];
 

@@ -412,3 +412,19 @@ export const neighbourhood = (edges: Edge[], center: number): Map<number, number
   }
   return dist;
 };
+
+/**
+ * Splits the board into connected groups (relationship direction ignored), largest first.
+ * People with no relationships come back as groups of one.
+ */
+export const connectedGroups = (persons: Person[], edges: Edge[]): number[][] => {
+  const seen = new Set<number>();
+  const groups: number[][] = [];
+  for (const p of persons) {
+    if (seen.has(p.id)) continue;
+    const ids = [...neighbourhood(edges, p.id).keys()];
+    ids.forEach((id) => seen.add(id));
+    groups.push(ids);
+  }
+  return groups.sort((a, b) => b.length - a.length);
+};

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Braces,
   Check,
+  ChartPie,
   ChevronDown,
   Download,
   FileImage,
@@ -30,6 +31,7 @@ type Props = {
   onNewBoard: () => void;
   onTemplates: () => void;
   onShortcuts: () => void;
+  onInsights: () => void;
 };
 
 export const Logo = ({ className }: { className?: string }) => (
@@ -54,6 +56,7 @@ export const TopBar: React.FC<Props> = ({
   onNewBoard,
   onTemplates,
   onShortcuts,
+  onInsights,
 }) => {
   const [draft, setDraft] = useState<string | null>(null);
   const commitTitle = () => {
@@ -117,6 +120,7 @@ export const TopBar: React.FC<Props> = ({
               <MenuItem icon={<Upload />} onClick={() => (close(), onImport())}>Import JSON…</MenuItem>
               <MenuItem icon={<Braces />} onClick={() => (close(), onExport("json"))}>Export JSON</MenuItem>
               <MenuDivider />
+              <MenuItem icon={<ChartPie />} hint="G" onClick={() => (close(), onInsights())}>Board insights</MenuItem>
               <MenuItem icon={<Keyboard />} hint="?" onClick={() => (close(), onShortcuts())}>Keyboard shortcuts</MenuItem>
             </>
           )}
@@ -124,10 +128,18 @@ export const TopBar: React.FC<Props> = ({
       </Panel>
 
       <div className="pointer-events-auto flex items-center gap-2">
-        <Panel className="hidden h-12 items-center gap-3 px-4 text-[12.5px] font-medium text-[#6b7083] xl:flex">
-          <span><b className="font-semibold text-[#1c1c1e]">{stats.people}</b> people</span>
-          <span className="size-1 rounded-full bg-[#c7cad5]" />
-          <span><b className="font-semibold text-[#1c1c1e]">{stats.links}</b> relationships</span>
+        <Panel className="hidden h-12 p-1 xl:flex">
+          <button
+            type="button"
+            onClick={onInsights}
+            title="Board insights (G)"
+            className="flex h-10 items-center gap-3 rounded-[10px] px-3 text-[12.5px] font-medium text-[#6b7083] hover:bg-[#f3f4f8]"
+          >
+            <ChartPie className="size-4 text-[#8a8fa3]" />
+            <span><b className="font-semibold text-[#1c1c1e]">{stats.people}</b> people</span>
+            <span className="size-1 rounded-full bg-[#c7cad5]" />
+            <span><b className="font-semibold text-[#1c1c1e]">{stats.links}</b> relationships</span>
+          </button>
         </Panel>
         <Panel className="flex h-12 items-center gap-1 p-1">
           <button

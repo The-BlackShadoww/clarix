@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CircleDot, FileImage, GitFork, LayoutTemplate, Maximize, Orbit, Sheet, UserPlus } from "lucide-react";
+import { ChartPie, CircleDot, FileImage, GitFork, LayoutTemplate, Maximize, Orbit, Sheet, UserPlus } from "lucide-react";
 
 import type { Person, Point, RelationType, Selection, Tool } from "@/types";
 import { GRID_SIZE, ZOOM_MAX, ZOOM_MIN } from "@/constants";
@@ -28,6 +28,7 @@ import { Toolbar, ToolHint } from "./Toolbar";
 import { TopBar } from "./TopBar";
 import { Legend, NavigationControls } from "./BottomBar";
 import { EdgeInspector, PersonInspector } from "./Inspector";
+import { InsightsDialog } from "./Insights";
 import {
   CommandPalette,
   EmptyState,
@@ -76,6 +77,7 @@ export default function Board() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [insightsOpen, setInsightsOpen] = useState(false);
   const [showMinimap, setShowMinimap] = useState(true);
   const [viewport, setViewport] = useState({ w: 1200, h: 800 });
   const [toast, setToast] = useState<string | null>(null);
@@ -632,7 +634,7 @@ export default function Board() {
         setPaletteOpen((o) => !o);
         return;
       }
-      if (isTyping(e.target) || paletteOpen || templatesOpen || shortcutsOpen) return;
+      if (isTyping(e.target) || paletteOpen || templatesOpen || shortcutsOpen || insightsOpen) return;
 
       if (mod && e.key.toLowerCase() === "z") {
         e.preventDefault();
@@ -666,6 +668,7 @@ export default function Board() {
         case "l": case "L": runLayout(lastLayout.current); break;
         case "m": case "M": setShowMinimap((s) => !s); break;
         case "?": setShortcutsOpen(true); break;
+        case "g": case "G": setInsightsOpen(true); break;
         case "+": case "=": cam.zoomIn(); break;
         case "-": case "_": cam.zoomOut(); break;
         case "Delete": case "Backspace": deleteSelection(); break;
@@ -697,7 +700,7 @@ export default function Board() {
       window.removeEventListener("blur", onBlur);
     };
   }, [
-    paletteOpen, templatesOpen, shortcutsOpen, undo, redo, duplicateSelection, fitAll, runLayout, cam, deleteSelection,
+    paletteOpen, templatesOpen, shortcutsOpen, insightsOpen, undo, redo, duplicateSelection, fitAll, runLayout, cam, deleteSelection,
     toggleIsolate, isolatePerson, isolation, selection, composer, pathQuery, tool,
   ]);
 
@@ -724,6 +727,7 @@ export default function Board() {
       { id: "fit", label: "Fit board to screen", group: "Actions", icon: <Maximize />, hint: "Shift 1", run: () => fitAll() },
       { id: "png", label: "Export as PNG", group: "Actions", icon: <FileImage />, keywords: "download image", run: () => handleExport("png") },
       { id: "csv", label: "Export as CSV", group: "Actions", icon: <Sheet />, keywords: "download spreadsheet excel table", run: () => handleExport("csv") },
+      { id: "insights", label: "Board insights", group: "Actions", icon: <ChartPie />, hint: "G", keywords: "stats statistics analytics most connected groups", run: () => setInsightsOpen(true) },
       { id: "tpl", label: "Browse templates", group: "Actions", icon: <LayoutTemplate />, run: () => setTemplatesOpen(true) },
     ],
     [board.persons, degree, selectPerson, focusPerson, addPersonAtCenter, runLayout, fitAll, handleExport],
@@ -811,6 +815,7 @@ export default function Board() {
         onNewBoard={() => pickTemplate(null)}
         onTemplates={() => setTemplatesOpen(true)}
         onShortcuts={() => setShortcutsOpen(true)}
+        onInsights={() => setInsightsOpen(true)}
       />
       <Toolbar
         tool={tool}
@@ -943,6 +948,26 @@ export default function Board() {
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
       <TemplatesDialog open={templatesOpen} onClose={() => setTemplatesOpen(false)} onPick={pickTemplate} />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <InsightsDialog
+        open={insightsOpen}
+        onClose={() => setInsightsOpen(false)}
+        persons={board.persons}
+        edges={allEdges}
+        onPerson={(id) => {
+          // Someone outside the isolated group can't be seen, so leave isolation first.
+          if (isolation && !isolation.ids.has(id)) setIsolate(null);
+          selectPerson(id);
+          focusPerson(id);
+        }}
+        onGroup={(ids) => {
+          setIsolate(null);
+          setSelection(null);
+          setPathQuery(null);
+          const pts: Record<number, Point> = {};
+          ids.forEach((id) => board.positions[id] && (pts[id] = board.positions[id]));
+          cam.fitBounds(getBounds(pts), { maxScale: 1.1, padding: 160 });
+        }}
+      />
       <Toast message={toast} />
 
       <input

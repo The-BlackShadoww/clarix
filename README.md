@@ -9,6 +9,7 @@
 - **One-click auto-layout** — Hierarchy (family trees / org charts, spouses kept side by side), Organic (force-directed) and Circle, with animated transitions.
 - **“How are they connected?” path finder** — pick two people to highlight the shortest chain of relationships and the degrees of separation between them.
 - **Isolate a person's network** — select someone and press `I` (or click **Isolate** in the inspector) to show only the people within 1–5 relationship steps of them. Useful for exploring crowded boards.
+- **Board insights** — press `G` (or click the people/relationships counter in the top bar) for a summary of your network: the most connected people, anyone with no relationships yet, separate groups that aren't linked to each other, and the mix of relationship types. Click a person or group to jump to them.
 - **Command palette (Ctrl/⌘ K)** — jump to any person or run layouts, exports and templates from the keyboard.
 - **Workspace essentials** — inspector panel for editing people and relationships, autosave to localStorage, full undo/redo, templates (family tree, startup team, friend circle), and export to PNG, SVG, JSON or CSV (plus a JSON import that safely skips duplicate people and self-links).
 - **Landing page** — a hero with a product mockup, a bento feature grid, how-it-works, use cases and an FAQ, with scroll-reveal animations.
@@ -25,6 +26,7 @@
 | Delete / Duplicate | Del / Ctrl D |
 | Toggle minimap | M |
 | Isolate person's network / steps | I / 1–5 |
+| Board insights | G |
 | All shortcuts | ? |
 
 On macOS, use ⌘ instead of Ctrl. The in-app shortcut hints show the right modifier for your platform.

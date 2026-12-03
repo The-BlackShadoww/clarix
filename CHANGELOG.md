@@ -2,6 +2,13 @@
 
 All notable changes to Clarix, newest first.
 
+## 2026-12-03 — Board insights
+
+### Added
+
+- **Board insights.** Press `G`, click the people/relationships counter in the top bar, or pick **Board insights** from the board menu or the Ctrl/⌘ K palette. It shows totals, links per person, average age and the mix of relationship types, plus three lists: the five most connected people, separate groups not linked to each other, and people with no relationships yet. Clicking a person selects them and zooms to them (leaving isolation if they're hidden). Clicking a group frames it on the board.
+- `connectedGroups` in `lib/graph.ts` splits the board into connected groups, largest first.
+
 ## 2026-11-29 — Isolate a person's network
 
 ### Added

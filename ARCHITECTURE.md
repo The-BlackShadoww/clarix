@@ -25,6 +25,7 @@
         Toolbar.tsx       # Floating left tool rail (select, hand, person, connect, layouts)
         BottomBar.tsx     # Zoom controls, minimap, relation-type legend / filters
         Inspector.tsx     # Right panel for editing a person or relationship, path finder
+        Insights.tsx      # Board insights dialog (stats, most connected, groups, unconnected)
         PersonCard.tsx    # A person card with connect handles
         EdgeLayer.tsx     # SVG connectors, labels, path highlighting
         Overlays.tsx      # Command palette, relation composer, shortcuts dialog, toast
@@ -81,6 +82,7 @@ type Relation = { id: number /* target */; relation: string; type?: "family" | "
 - **Entrance animations:** pure CSS in `globals.css`. `.person-card .card-body` springs in (`card-pop`) and `.edge-label` fades in (`label-in`). They animate the standalone `scale` property with `backwards` fill so they don't clash with the `transform` used for hover/drag states, and they are disabled under `prefers-reduced-motion`.
 - **Path finder:** `findPath` runs a BFS over undirected edges and returns the shortest chain, which is highlighted along with the degrees of separation.
 - **Isolation:** `isolate` state (`{ center, depth }`) in `Board`. `neighbourhood` (lib/graph.ts) runs a BFS from the centre over the type-filtered edges and returns each reachable person's distance. People further than `depth` are not rendered, and the edge layer, minimap and fit-to-screen use the visible subset; the selected person always stays visible, so someone just added doesn't vanish. Path finding still uses every edge and ends isolation. Isolation is ignored if its centre no longer exists, and deleting the centre ends it. `IsolateBanner` (Overlays.tsx) shows the count and the depth stepper.
+- **Insights:** `InsightsDialog` (Insights.tsx) is read-only and works out its numbers from `board.persons` and every edge (not the type filter) only while it's open. `connectedGroups` (lib/graph.ts) repeats the `neighbourhood` BFS from each unvisited person to split the board into groups. Clicking a person reuses `selectPerson` + `focusPerson`; clicking a group frames it with `fitBounds`.
 
 ## 6. Export
 
